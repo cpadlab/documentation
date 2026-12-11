@@ -1,8 +1,11 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { contentDocs } from "virtual:content-tree";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../ui/resizable"
 import type { PanelImperativeHandle } from "react-resizable-panels";
 import { Button } from "../ui/button";
-import { PanelLeftOpenIcon, PanelRightOpenIcon } from "lucide-react";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "../ui/context-menu";
+import { ChevronsDownUpIcon, ChevronsUpDownIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, PanelRightOpenIcon } from "lucide-react";
+import { buildFilteredTree, collectFolderPaths } from "@/lib/tree";
 import { Navigation } from "./elements/navigation/component";
 
 const Layout = () => {
@@ -11,14 +14,35 @@ const Layout = () => {
 
     const [ collapsed, setCollapsed ] = useState(false);
 
+    const tree = useMemo(() => buildFilteredTree(contentDocs), []);
+    const allFolderPaths = useMemo(() => collectFolderPaths(tree), [tree]);
+    const [openFolders, setOpenFolders] = useState<Set<string>>(
+        () => new Set(allFolderPaths),
+    );
+
+    const handleToggleFolder = (path: string, open: boolean) => {
+        setOpenFolders((prev) => {
+            const next = new Set(prev);
+            if (open) {
+                next.add(path);
+            } else {
+                next.delete(path);
+            }
+            return next;
+        });
+    };
+
     const handleToggleSidebar = () => {
+        
         const panel = sidebarRef.current;
         if (!panel) return;
+        
         if (panel.isCollapsed()) {
             panel.expand();
         } else {
             panel.collapse();
         }
+
     };
 
     return (
@@ -33,7 +57,32 @@ const Layout = () => {
             <ResizablePanelGroup orientation="horizontal">
 
                 <ResizablePanel panelRef={sidebarRef} defaultSize="20%" minSize="15%" maxSize="30%" collapsible collapsedSize="0%" onResize={(panelSize) => { setCollapsed(panelSize.asPercentage <= 1); }}>
-                    <Navigation />
+                    <ContextMenu>
+
+                        <ContextMenuTrigger className="block h-full w-full overflow-y-auto">
+                            <Navigation tree={tree} openFolders={openFolders} onToggleFolder={handleToggleFolder} />
+                        </ContextMenuTrigger>
+
+                        <ContextMenuContent>
+                            {openFolders.size > 0 ? (
+                                <ContextMenuItem className="cursor-pointer" onClick={() => setOpenFolders(new Set())}>
+                                    <ChevronsDownUpIcon />
+                                    <span>Collapse All</span>
+                                </ContextMenuItem>
+                            ) : (
+                                <ContextMenuItem disabled={allFolderPaths.length === 0} onClick={() => setOpenFolders(new Set(allFolderPaths))} className="cursor-pointer">
+                                    <ChevronsUpDownIcon />
+                                    <span>Open All</span>
+                                </ContextMenuItem>
+                            )}
+                            <ContextMenuSeparator />
+                            <ContextMenuItem className="cursor-pointer" onClick={handleToggleSidebar}>
+                                {collapsed ? <PanelLeftOpenIcon /> : <PanelLeftCloseIcon />}
+                                {collapsed ? "Open Left Bar" : "Close Left Bar"}
+                            </ContextMenuItem>
+                        </ContextMenuContent>
+                        
+                    </ContextMenu>
                 </ResizablePanel>
 
                 <ResizableHandle withHandle />

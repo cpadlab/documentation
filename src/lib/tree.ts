@@ -134,3 +134,17 @@ export function formatDisplayName(value: string): string {
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
         .join(" ");
 }
+
+export function collectFolderPaths(nodes: TreeNode[]): string[] {
+    
+    const paths: string[] = [];
+
+    for (const node of nodes) {
+        if (node.type === "folder") {
+            paths.push(node.path, ...collectFolderPaths(node.children));
+        }
+    }
+
+    return paths;
+    
+}

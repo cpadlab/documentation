@@ -1,10 +1,13 @@
+import Layout from "./components/layout/layout";
+import { ContentProvider } from "./context/content";
 
-function App() {
+export default function App() {
+  
     return (
-        <div>
-            
-        </div>
-    )
-}
+        <ContentProvider>
+            <Layout>
 
-export default App
+            </Layout>
+        </ContentProvider>
+    );
+}
