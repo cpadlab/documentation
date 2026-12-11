@@ -1,0 +1,140 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { contentDocs, type ContentEntry } from "virtual:content-tree";
+import { buildFilteredTree, type TreeNode } from "@/lib/tree";
+
+const DOC_PARAM = "doc";
+
+interface ContentContextValue {
+    docs: ContentEntry[];
+    activeDoc: ContentEntry | undefined;
+    slug: string;
+    content: string;
+    selectBySlug: (slug: string) => void;
+}
+
+const ContentContext = createContext<ContentContextValue | null>(null);
+
+function findFirstFileSlug(nodes: TreeNode[]): string {
+
+    for (const node of nodes) {
+        
+        if (node.type === "file") {
+            return node.slug;
+        }
+
+        if (node.type === "folder") {
+            const found = findFirstFileSlug(node.children);
+            if (found) return found;
+        }
+
+    }
+
+    return "";
+
+}
+
+function getDefaultSlug(docs: ContentEntry[]): string {
+    const tree = buildFilteredTree(docs);
+    return findFirstFileSlug(tree) || docs[0]?.slug || "";
+}
+
+function resolveSlug(candidate: string, docs: ContentEntry[]): string {
+    if (candidate && docs.some((doc) => doc.slug === candidate)) {
+        return candidate;
+    }
+    return getDefaultSlug(docs);
+}
+
+function getSlugFromUrl(): string {
+    if (typeof window === "undefined") return "";
+    const params = new URLSearchParams(window.location.search);
+    return params.get(DOC_PARAM) ?? "";
+}
+
+function setSlugInUrl(nextSlug: string, mode: "push" | "replace" = "push") {
+
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    
+    if (nextSlug) {
+        url.searchParams.set(DOC_PARAM, nextSlug);
+    } else {
+        url.searchParams.delete(DOC_PARAM);
+    
+    }
+    if (mode === "replace") {
+        window.history.replaceState({}, "", url.toString());
+    } else {
+        window.history.pushState({}, "", url.toString());
+    }
+}
+
+export function ContentProvider({ children }: { children: ReactNode }) {
+
+    const [slug, setSlug] = useState<string>(() =>
+        resolveSlug(getSlugFromUrl(), contentDocs),
+    );
+
+    useEffect(() => {
+        
+        const resolved = resolveSlug(getSlugFromUrl(), contentDocs);
+        
+        if (resolved !== slug) {
+            setSlug(resolved);
+        }
+        
+        if (resolved && getSlugFromUrl() !== resolved) {
+            setSlugInUrl(resolved, "replace");
+        }
+
+    }, [slug]);
+
+    useEffect(() => {
+
+        const handlePopState = () => {
+            const resolved = resolveSlug(getSlugFromUrl(), contentDocs);
+            setSlug(resolved);
+        };
+
+        window.addEventListener("popstate", handlePopState);
+        return () => window.removeEventListener("popstate", handlePopState);
+
+    }, []);
+
+    const activeDoc = useMemo(() => {
+        return contentDocs.find((doc) => doc.slug === slug) ?? contentDocs[0];
+    }, [slug]);
+
+    const selectBySlug = useCallback((nextSlug: string) => {
+        const resolved = resolveSlug(nextSlug, contentDocs);
+        setSlug(resolved);
+        setSlugInUrl(resolved, "push");
+    }, []);
+
+    const value = useMemo<ContentContextValue>(
+        () => ({
+            docs: contentDocs,
+            activeDoc,
+            slug: activeDoc?.slug ?? "",
+            content: activeDoc?.content ?? "",
+            selectBySlug,
+        }),
+        [activeDoc, selectBySlug],
+    );
+
+    return (
+        <ContentContext.Provider value={value}>{children}</ContentContext.Provider>
+    );
+}
+
+export function useContent() {
+    
+    const ctx = useContext(ContentContext);
+
+    if (!ctx) {
+        throw new Error("useContent must be used within a ContentProvider");
+    }
+
+    return ctx;
+
+}

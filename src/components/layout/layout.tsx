@@ -3,7 +3,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../ui/resi
 import type { PanelImperativeHandle } from "react-resizable-panels";
 import { Button } from "../ui/button";
 import { PanelLeftOpenIcon, PanelRightOpenIcon } from "lucide-react";
-import { Navigation } from "./elements/navigation";
+import { Navigation } from "./elements/navigation/component";
 
 const Layout = () => {
 
