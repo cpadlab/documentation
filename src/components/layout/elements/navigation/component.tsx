@@ -8,19 +8,23 @@ interface NavigationProps {
     openFolders: Set<string>;
     onToggleFolder: (path: string, open: boolean) => void;
     onSelect?: (slug: string) => void;
+    hasSearch?: boolean;
 }
 
-export const Navigation = ({ tree: providedTree, openFolders, onToggleFolder, onSelect }: NavigationProps) => {
+export const Navigation = ({ tree: providedTree, openFolders, onToggleFolder, onSelect, hasSearch = false }: NavigationProps) => {
     
     const defaultTree = useMemo(() => buildFilteredTree(contentDocs), []);
     const tree = providedTree ?? defaultTree;
 
     if (tree.length === 0) {
-        return null;
+        if (!hasSearch) return null;
+        return (
+            <p className="px-8 pt-4 text-sm text-muted-foreground">No results found.</p>
+        );
     }
 
     return (
-        <nav className="flex flex-col p-3" aria-label="File tree">
+        <nav className="flex flex-col p-8 pt-2" aria-label="File tree">
             {tree.map((node) => (
                 <FileTreeNode key={node.type === "folder" ? node.path : node.slug} node={node} openFolders={openFolders} onToggleFolder={onToggleFolder} onSelect={onSelect} />
             ))}

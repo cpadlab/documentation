@@ -5,8 +5,9 @@ import type { PanelImperativeHandle } from "react-resizable-panels";
 import { Button } from "../ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "../ui/context-menu";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, PanelRightOpenIcon } from "lucide-react";
-import { buildFilteredTree, collectFolderPaths } from "@/lib/tree";
+import { buildFilteredTree, collectFolderPaths, filterTreeByQuery } from "@/lib/tree";
 import { Navigation } from "./elements/navigation/component";
+import { Toolbar } from "./elements/navigation/toolbar";
 
 const Layout = () => {
 
@@ -14,11 +15,28 @@ const Layout = () => {
 
     const [ collapsed, setCollapsed ] = useState(false);
 
+    const [search, setSearch] = useState("");
     const tree = useMemo(() => buildFilteredTree(contentDocs), []);
+    const filteredTree = useMemo(
+        () => filterTreeByQuery(tree, search),
+        [tree, search],
+    );
     const allFolderPaths = useMemo(() => collectFolderPaths(tree), [tree]);
     const [openFolders, setOpenFolders] = useState<Set<string>>(
         () => new Set(allFolderPaths),
     );
+    const effectiveOpenFolders = useMemo(() => {
+        if (!search.trim()) return openFolders;
+        return new Set(collectFolderPaths(filteredTree));
+    }, [search, filteredTree, openFolders]);
+
+    const handleToggleAllFolders = () => {
+        if (openFolders.size > 0) {
+            setOpenFolders(new Set());
+        } else {
+            setOpenFolders(new Set(allFolderPaths));
+        }
+    };
 
     const handleToggleFolder = (path: string, open: boolean) => {
         setOpenFolders((prev) => {
@@ -60,7 +78,8 @@ const Layout = () => {
                     <ContextMenu>
 
                         <ContextMenuTrigger className="block h-full w-full overflow-y-auto">
-                            <Navigation tree={tree} openFolders={openFolders} onToggleFolder={handleToggleFolder} />
+                            <Toolbar search={search} onSearchChange={setSearch} hasOpenFolders={openFolders.size > 0} hasFolders={allFolderPaths.length > 0} onToggleAllFolders={handleToggleAllFolders} />
+                            <Navigation tree={filteredTree} openFolders={effectiveOpenFolders} onToggleFolder={handleToggleFolder} hasSearch={search.trim().length > 0} />
                         </ContextMenuTrigger>
 
                         <ContextMenuContent>

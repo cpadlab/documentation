@@ -148,3 +148,35 @@ export function collectFolderPaths(nodes: TreeNode[]): string[] {
     return paths;
     
 }
+
+export function filterTreeByQuery(nodes: TreeNode[], query: string): TreeNode[] {
+
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return nodes;
+
+    const result: TreeNode[] = [];
+
+    for (const node of nodes) {
+        if (node.type === "folder") {
+            
+            const folderMatches = formatDisplayName(node.name).toLowerCase().includes(normalized);
+            const filteredChildren = folderMatches ? node.children : filterTreeByQuery(node.children, normalized);
+
+            if (filteredChildren.length > 0) {
+                result.push({
+                    ...node,
+                    children: filteredChildren,
+                });
+            }
+
+        } else {
+            const matches = node.name.toLowerCase().includes(normalized) || node.slug.toLowerCase().includes(normalized);
+            if (matches) {
+                result.push(node);
+            }
+        }
+    }
+
+    return result;
+
+}
