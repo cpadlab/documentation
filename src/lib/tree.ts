@@ -5,6 +5,8 @@ export interface FileNode {
     name: string;
     slug: string;
     group: string;
+    icon: string;
+    warning: boolean;
 }
 
 export interface FolderNode {
@@ -20,19 +22,34 @@ export function cleanName(value: string | undefined): string {
     return (value ?? "").trim();
 }
 
-export function extractFrontmatterName(content: string | undefined): string {
-    
+function extractFrontmatterProperty(
+    content: string | undefined,
+    key: string,
+): string {
     if (!content) return "";
 
     const frontmatterMatch = content.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
     if (!frontmatterMatch) return "";
 
     const frontmatterBlock = frontmatterMatch[1];
-    const nameMatch = frontmatterBlock.match(/^\s*name\s*:\s*(.+?)\s*$/m);
-    if (!nameMatch) return "";
+    const propertyMatch = frontmatterBlock.match(
+        new RegExp(`^\\s*${key}\\s*:\\s*(.+?)\\s*$`, "m"),
+    );
+    if (!propertyMatch) return "";
 
-    return nameMatch[1].replace(/^["']|["']$/g, "").trim();
+    return propertyMatch[1].replace(/^["']|["']$/g, "").trim();
+}
 
+export function extractFrontmatterName(content: string | undefined): string {
+    return extractFrontmatterProperty(content, "name");
+}
+
+export function extractFrontmatterIcon(content: string | undefined): string {
+    return extractFrontmatterProperty(content, "icon");
+}
+
+export function extractFrontmatterWarning(content: string | undefined): boolean {
+    return extractFrontmatterProperty(content, "warning").toLowerCase() === "true";
 }
 
 export function buildFilteredTree(docs: ContentEntry[]): TreeNode[] {
@@ -86,6 +103,8 @@ export function buildFilteredTree(docs: ContentEntry[]): TreeNode[] {
             name: propertyName,
             slug: cleanSlug,
             group: cleanName(doc.group),
+            icon: extractFrontmatterIcon(doc.content),
+            warning: extractFrontmatterWarning(doc.content),
         });
 
     }
