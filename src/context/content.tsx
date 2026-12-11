@@ -46,22 +46,38 @@ function resolveSlug(candidate: string, docs: ContentEntry[]): string {
 }
 
 function getSlugFromUrl(): string {
+
     if (typeof window === "undefined") return "";
+
+    const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
+    let pathname = window.location.pathname;
+    if (base && pathname.startsWith(base)) {
+        pathname = pathname.slice(base.length);
+    }
+
+    const fromPath = decodeURIComponent(pathname.replace(/^\/+|\/+$/g, ""));
+    if (fromPath) return fromPath;
+
     const params = new URLSearchParams(window.location.search);
     return params.get(DOC_PARAM) ?? "";
+    
 }
 
 function setSlugInUrl(nextSlug: string, mode: "push" | "replace" = "push") {
-
+    
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
-    
-    if (nextSlug) {
-        url.searchParams.set(DOC_PARAM, nextSlug);
-    } else {
-        url.searchParams.delete(DOC_PARAM);
-    
-    }
+    const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
+
+    const encodedPath = nextSlug
+        .split("/")
+        .filter(Boolean)
+        .map((segment) => encodeURIComponent(segment))
+        .join("/");
+
+    url.pathname = encodedPath ? `${base}/${encodedPath}` : `${base}/`;
+    url.searchParams.delete(DOC_PARAM);
+
     if (mode === "replace") {
         window.history.replaceState({}, "", url.toString());
     } else {
