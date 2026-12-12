@@ -1,0 +1,10 @@
+services:
+  documentation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        CONTENT_DIR: ${CONTENT_DIR:-example}
+    ports:
+      - "${PORT:-8080}:80"
+    restart: unless-stopped
