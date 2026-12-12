@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { contentDocs } from "virtual:content-tree";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../ui/resizable";
 import type { PanelImperativeHandle } from "react-resizable-panels";
@@ -10,9 +10,10 @@ import { buildFilteredTree, collectFolderPaths, extractFrontmatterName, filterTr
 import { Navigation } from "./elements/navigation/component";
 import { Toolbar } from "./elements/navigation/toolbar";
 import { OptionsContextMenu, OptionsDropdown } from "./elements/options";
-import { QuickOpenCommand } from "./elements/command";
 import { Render } from "../blocks/render";
 import { TableOfContents } from "../blocks/toc";
+
+const QuickOpenCommand = lazy(() => import("./elements/command").then((m) => ({ default: m.QuickOpenCommand })));
 
 const Layout = () => {
 
@@ -21,6 +22,17 @@ const Layout = () => {
     const [collapsed, setCollapsed] = useState(false);
     const [commandOpen, setCommandOpen] = useState(false);
     const { content } = useContent();
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                setCommandOpen((prev) => !prev);
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, []);
 
     const headings = useMemo(() => extractHeadings(stripFrontmatter(content), extractFrontmatterName(content)), [content]);
 
@@ -58,7 +70,11 @@ const Layout = () => {
         <div className="h-dvh w-screen overflow-hidden relative">
 
             <OptionsDropdown collapsed={collapsed} onToggleSidebar={handleToggleSidebar} onOpenCommand={() => setCommandOpen(true)} />
-            <QuickOpenCommand open={commandOpen} onOpenChange={setCommandOpen} />
+            {commandOpen && (
+                <Suspense fallback={null}>
+                    <QuickOpenCommand open={commandOpen} onOpenChange={setCommandOpen} />
+                </Suspense>
+            )}
             
             <ResizablePanelGroup orientation="horizontal">
 

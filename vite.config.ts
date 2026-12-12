@@ -20,6 +20,24 @@ export default defineConfig(({ mode }) => {
                 "@": path.resolve(import.meta.dirname, "./src"),
             },
         },
+        build: {
+            rolldownOptions: {
+                output: {
+                    manualChunks(id) {
+                        if (!id.includes("node_modules")) return;
+                        if (id.includes("/react-dom/") || id.includes("/react/") || id.includes("/scheduler/")) {
+                            return "react";
+                        }
+                        if (id.includes("react-markdown") || id.includes("remark-") || id.includes("mdast") || id.includes("micromark") || id.includes("hast") || id.includes("unist") || id.includes("unified") || id.includes("vfile")) {
+                            return "markdown";
+                        }
+                        if (id.includes("@base-ui/react") || id.includes("cmdk") || id.includes("react-resizable-panels")) {
+                            return "ui";
+                        }
+                    },
+                },
+            },
+        },
     };
 
 });
