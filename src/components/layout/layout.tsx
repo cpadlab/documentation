@@ -8,6 +8,7 @@ import { buildFilteredTree, collectFolderPaths, filterTreeByQuery } from "@/lib/
 import { Navigation } from "./elements/navigation/component";
 import { Toolbar } from "./elements/navigation/toolbar";
 import { OptionsContextMenu, OptionsDropdown } from "./elements/options";
+import { QuickOpenCommand } from "./elements/command";
 import { Render } from "../blocks/render";
 
 const Layout = () => {
@@ -15,6 +16,7 @@ const Layout = () => {
     const sidebarRef = useRef<PanelImperativeHandle | null>(null);
 
     const [ collapsed, setCollapsed ] = useState(false);
+    const [ commandOpen, setCommandOpen ] = useState(false);
 
     const [search, setSearch] = useState("");
     const tree = useMemo(() => buildFilteredTree(contentDocs), []);
@@ -67,7 +69,8 @@ const Layout = () => {
     return (
         <div className="h-dvh w-screen overflow-hidden relative">
 
-            <OptionsDropdown collapsed={collapsed} onToggleSidebar={handleToggleSidebar} />
+            <OptionsDropdown collapsed={collapsed} onToggleSidebar={handleToggleSidebar} onOpenCommand={() => setCommandOpen(true)} />
+            <QuickOpenCommand open={commandOpen} onOpenChange={setCommandOpen} />
             
             <ResizablePanelGroup orientation="horizontal">
 
@@ -104,7 +107,7 @@ const Layout = () => {
                 <ResizableHandle withHandle />
 
                 <ResizablePanel defaultSize="78%" minSize="30%">
-                    <OptionsContextMenu collapsed={collapsed} onToggleSidebar={handleToggleSidebar} className="block h-full w-full overflow-y-auto p-12">
+                    <OptionsContextMenu collapsed={collapsed} onToggleSidebar={handleToggleSidebar} onOpenCommand={() => setCommandOpen(true)} className="block h-full w-full overflow-y-auto p-12">
                         <Render />
                     </OptionsContextMenu>
                 </ResizablePanel>

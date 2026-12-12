@@ -3,19 +3,26 @@ import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/context/theme";
-import { EllipsisVerticalIcon, MoonIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, RotateCwIcon, SunIcon } from "lucide-react";
+import { EllipsisVerticalIcon, MoonIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, RotateCwIcon, SearchIcon, SunIcon } from "lucide-react";
 
 interface OptionsProps {
     collapsed: boolean;
     onToggleSidebar: () => void;
+    onOpenCommand: () => void;
 }
 
-function useOptionItems({ collapsed, onToggleSidebar }: OptionsProps) {
+function useOptionItems({ collapsed, onToggleSidebar, onOpenCommand }: OptionsProps) {
     
     const { resolvedTheme, toggleTheme } = useTheme();
 
     return {
         primary: [
+            {
+                key: "quick-open",
+                label: "Quick Open",
+                icon: <SearchIcon />,
+                onSelect: onOpenCommand,
+            },
             {
                 key: "theme",
                 label: resolvedTheme === "dark" ? "Light Theme" : "Dark Theme",
