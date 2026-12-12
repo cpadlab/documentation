@@ -17,9 +17,8 @@ export const Navigation = ({ tree: providedTree, openFolders, onToggleFolder, on
     const tree = providedTree ?? defaultTree;
 
     if (tree.length === 0) {
-        if (!hasSearch) return null;
         return (
-            <p className="px-8 pt-4 text-sm text-muted-foreground">No results found.</p>
+            <p className="px-8 pt-4 text-sm text-muted-foreground">{hasSearch ? "No results found." : "No files available."}</p>
         );
     }
 

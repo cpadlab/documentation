@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ExternalLinkIcon, LinkIcon } from "lucide-react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { EmptyDocs } from "./empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useContent } from "@/context/content";
 import { createHeadingIdGenerator } from "@/lib/toc";
@@ -70,7 +71,7 @@ export function Render() {
 
     const { activeDoc, content, docs, loading, slug, selectBySlug } = useContent();
 
-    if (!activeDoc) return null;
+    if (!activeDoc) return <EmptyDocs />;
     if (loading) return <RenderSkeleton />;
 
     const title = extractFrontmatterName(content) || activeDoc.name;
