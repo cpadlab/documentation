@@ -47,6 +47,38 @@ export function readContentTree(rootDir: string, currentDir = rootDir): ContentE
 
 }
 
+function extractIconName(content: string): string {
+    const frontmatterMatch = content.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
+    if (!frontmatterMatch) return "";
+
+    const iconMatch = frontmatterMatch[1].match(/^\s*icon\s*:\s*(.+?)\s*$/m);
+    if (!iconMatch) return "";
+
+    const raw = iconMatch[1].replace(/^["']|["']$/g, "").trim();
+    if (!raw) return "";
+
+    return raw
+        .replace(/Icon$/, "")
+        .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+        .replace(/[\s_]+/g, "-")
+        .toLowerCase();
+}
+
+function resolveUsedIcons(docs: ContentEntry[]): string[] {
+    const iconsDir = path.resolve(process.cwd(), "node_modules/lucide-react/dist/esm/icons");
+    const unique = new Set<string>();
+
+    for (const doc of docs) {
+        const iconName = extractIconName(doc.content);
+        if (!iconName) continue;
+        if (fs.existsSync(path.join(iconsDir, `${iconName}.mjs`))) {
+            unique.add(iconName);
+        }
+    }
+
+    return [...unique].sort();
+}
+
 export function contentTreePlugin(envDir: string): Plugin {
   
     const virtualModuleId = "virtual:content-tree";
@@ -63,7 +95,20 @@ export function contentTreePlugin(envDir: string): Plugin {
             if (id === resolvedVirtualModuleId) {
                 const targetDir = path.resolve(process.cwd(), envDir);
                 const docs = readContentTree(targetDir);
-                return `export const contentDocs = ${JSON.stringify(docs, null, 2)};`;
+                const usedIcons = resolveUsedIcons(docs);
+
+                const iconImports = usedIcons
+                    .map((name, i) => `import Icon${i} from "lucide-react/icons/${name}";`)
+                    .join("\n");
+                const iconMap = usedIcons
+                    .map((name, i) => `  ${JSON.stringify(name)}: Icon${i}`)
+                    .join(",\n");
+
+                return [
+                    iconImports,
+                    `export const contentDocs = ${JSON.stringify(docs, null, 2)};`,
+                    `export const contentIcons = {\n${iconMap}\n};`,
+                ].filter(Boolean).join("\n\n");
             }
         },
         configureServer(server) {

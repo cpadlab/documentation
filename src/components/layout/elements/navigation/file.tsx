@@ -1,24 +1,17 @@
-
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { FileIcon, FileTextIcon, TriangleExclamationPointIcon } from "lucide-react";
-import { DynamicIcon, dynamicIconImports, type IconName } from "lucide-react/dynamic";
+import { contentIcons } from "virtual:content-tree";
 import { useContent } from "@/context/content";
 import type { FileNode } from "@/lib/tree";
 
-function resolveLucideIconName(raw: string | undefined): IconName | null {
+function normalizeIconName(raw: string | undefined): string {
     
     const trimmed = (raw ?? "").trim();
-    if (!trimmed) return null;
+    if (!trimmed) return "";
 
-    const normalized = trimmed
-        .replace(/Icon$/, "")
-        .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-        .replace(/[\s_]+/g, "-")
-        .toLowerCase();
+    return trimmed.replace(/Icon$/, "").replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/[\s_]+/g, "-").toLowerCase();
 
-    return normalized in dynamicIconImports ? (normalized as IconName) : null;
-    
 }
 
 interface FileTreeItemProps {
@@ -30,7 +23,8 @@ export function FileTreeItem({ node, onSelect }: FileTreeItemProps) {
     
     const { slug: currentSlug, selectBySlug } = useContent();
     const isSelected = currentSlug === node.slug;
-    const iconName = resolveLucideIconName(node.icon);
+    const iconKey = normalizeIconName(node.icon);
+    const Icon = iconKey ? contentIcons[iconKey] : undefined;
 
     const handleClick = () => {
         selectBySlug(node.slug);
@@ -43,11 +37,7 @@ export function FileTreeItem({ node, onSelect }: FileTreeItemProps) {
             <ContextMenuTrigger>
                 <div>
                     <Button onClick={handleClick} variant={isSelected ? "secondary" : "ghost"} size="sm" className="w-full justify-start font-normal">
-                        {iconName ? (
-                            <DynamicIcon name={iconName} fallback={() => <FileIcon />} />
-                        ) : (
-                            <FileIcon />
-                        )}
+                        {Icon ? <Icon /> : <FileIcon />}
                         <span className="truncate">{node.name}</span>
                         {node.warning && <TriangleExclamationPointIcon className="ml-auto text-destructive" />}
                     </Button>
