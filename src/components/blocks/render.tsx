@@ -2,9 +2,29 @@ import type { ReactNode } from "react";
 import { ExternalLinkIcon, LinkIcon } from "lucide-react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useContent } from "@/context/content";
 import { createHeadingIdGenerator } from "@/lib/toc";
 import { extractFrontmatterName, stripFrontmatter } from "@/lib/tree";
+
+function RenderSkeleton() {
+    return (
+        <article className="mx-auto max-w-3xl space-y-6" aria-busy="true">
+            <Skeleton className="h-9 w-56" />
+            <div className="space-y-3">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-11/12" />
+                <Skeleton className="h-4 w-4/5" />
+            </div>
+            <Skeleton className="h-32 w-full rounded-xl" />
+            <div className="space-y-3">
+                <Skeleton className="h-6 w-40" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+            </div>
+        </article>
+    );
+}
 
 function extractNodeText(node: ReactNode): string {
     
@@ -48,11 +68,12 @@ function resolveDocHref(href: string | undefined, currentSlug: string, available
 
 export function Render() {
 
-    const { activeDoc, content, docs, slug, selectBySlug } = useContent();
+    const { activeDoc, content, docs, loading, slug, selectBySlug } = useContent();
 
     if (!activeDoc) return null;
+    if (loading) return <RenderSkeleton />;
 
-    const title = extractFrontmatterName(content);
+    const title = extractFrontmatterName(content) || activeDoc.name;
     const body = stripFrontmatter(content);
     const availableSlugs = new Set(docs.map((doc) => doc.slug));
     const nextHeadingId = createHeadingIdGenerator();

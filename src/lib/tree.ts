@@ -69,7 +69,7 @@ export function buildFilteredTree(docs: ContentEntry[]): TreeNode[] {
     for (const doc of docs) {
 
         const cleanSlug = cleanName(doc.slug);
-        const propertyName = extractFrontmatterName(doc.content);
+        const propertyName = cleanName(doc.name);
 
         if (!cleanSlug || !propertyName) continue;
 
@@ -108,8 +108,8 @@ export function buildFilteredTree(docs: ContentEntry[]): TreeNode[] {
             name: propertyName,
             slug: cleanSlug,
             group: cleanName(doc.group),
-            icon: extractFrontmatterIcon(doc.content),
-            warning: extractFrontmatterWarning(doc.content),
+            icon: cleanName(doc.icon),
+            warning: Boolean(doc.warning),
         });
 
     }

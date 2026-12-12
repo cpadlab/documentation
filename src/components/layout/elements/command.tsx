@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { FileIcon } from "lucide-react";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { useContent } from "@/context/content";
-import { extractFrontmatterName, formatDisplayName } from "@/lib/tree";
+import { formatDisplayName } from "@/lib/tree";
 
 interface QuickOpenCommandProps {
     open: boolean;
@@ -33,7 +33,7 @@ export function QuickOpenCommand({ open, onOpenChange }: QuickOpenCommandProps) 
                 .map((doc) => ({
                     slug: doc.slug,
                     name:
-                        extractFrontmatterName(doc.content) ||
+                        doc.name ||
                         formatDisplayName(doc.slug.split("/").pop() ?? doc.slug),
                     group: doc.group,
                 }))
