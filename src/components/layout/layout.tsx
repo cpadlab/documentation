@@ -2,12 +2,12 @@ import { useMemo, useRef, useState } from "react";
 import { contentDocs } from "virtual:content-tree";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../ui/resizable"
 import type { PanelImperativeHandle } from "react-resizable-panels";
-import { Button } from "../ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "../ui/context-menu";
-import { ChevronsDownUpIcon, ChevronsUpDownIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, PanelRightOpenIcon } from "lucide-react";
+import { ChevronsDownUpIcon, ChevronsUpDownIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import { buildFilteredTree, collectFolderPaths, filterTreeByQuery } from "@/lib/tree";
 import { Navigation } from "./elements/navigation/component";
 import { Toolbar } from "./elements/navigation/toolbar";
+import { OptionsContextMenu, OptionsDropdown } from "./elements/options";
 import { Render } from "../blocks/render";
 
 const Layout = () => {
@@ -67,11 +67,7 @@ const Layout = () => {
     return (
         <div className="h-dvh w-screen overflow-hidden relative">
 
-            <div className="fixed top-8 right-8">
-                <Button variant="secondary" size="icon" onClick={handleToggleSidebar}>
-                    {collapsed ? <PanelLeftOpenIcon /> : <PanelRightOpenIcon />}                    
-                </Button>
-            </div>
+            <OptionsDropdown collapsed={collapsed} onToggleSidebar={handleToggleSidebar} />
             
             <ResizablePanelGroup orientation="horizontal">
 
@@ -108,9 +104,9 @@ const Layout = () => {
                 <ResizableHandle withHandle />
 
                 <ResizablePanel defaultSize="78%" minSize="30%">
-                    <div className="h-full overflow-y-auto p-12">
+                    <OptionsContextMenu collapsed={collapsed} onToggleSidebar={handleToggleSidebar} className="block h-full w-full overflow-y-auto p-12">
                         <Render />
-                    </div>
+                    </OptionsContextMenu>
                 </ResizablePanel>
 
             </ResizablePanelGroup>
