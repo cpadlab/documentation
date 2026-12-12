@@ -77,11 +77,13 @@ export function OptionsDropdown(props: OptionsProps) {
 }
 
 interface OptionsContextMenuProps extends OptionsProps {
+    id?: string;
     children: ReactNode;
     className?: string;
 }
 
 export function OptionsContextMenu({
+    id,
     children,
     className,
     ...props
@@ -92,7 +94,7 @@ export function OptionsContextMenu({
     return (
         <ContextMenu>
 
-            <ContextMenuTrigger className={className}>{children}</ContextMenuTrigger>
+            <ContextMenuTrigger id={id} className={className}>{children}</ContextMenuTrigger>
 
             <ContextMenuContent>
                 {primary.map((item) => (

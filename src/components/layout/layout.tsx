@@ -110,8 +110,8 @@ const Layout = () => {
 
                 <ResizableHandle withHandle />
 
-                <ResizablePanel defaultSize="78%" minSize="30%">
-                    <OptionsContextMenu collapsed={collapsed} onToggleSidebar={handleToggleSidebar} onOpenCommand={() => setCommandOpen(true)} className="block h-full w-full overflow-y-auto p-12">
+                <ResizablePanel defaultSize="78%" minSize="30%" className="h-full overflow-hidden">
+                    <OptionsContextMenu id="doc-scroll-container" collapsed={collapsed} onToggleSidebar={handleToggleSidebar} onOpenCommand={() => setCommandOpen(true)} className="block h-full w-full overflow-y-auto p-12">
                         <Render />
                     </OptionsContextMenu>
                     <TableOfContents headings={headings} />
