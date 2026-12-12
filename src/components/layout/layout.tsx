@@ -1,54 +1,45 @@
 import { useMemo, useRef, useState } from "react";
 import { contentDocs } from "virtual:content-tree";
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../ui/resizable"
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../ui/resizable";
 import type { PanelImperativeHandle } from "react-resizable-panels";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "../ui/context-menu";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
-import { buildFilteredTree, collectFolderPaths, filterTreeByQuery } from "@/lib/tree";
+import { useContent } from "@/context/content";
+import { extractHeadings } from "@/lib/toc";
+import { buildFilteredTree, collectFolderPaths, extractFrontmatterName, filterTreeByQuery, stripFrontmatter } from "@/lib/tree";
 import { Navigation } from "./elements/navigation/component";
 import { Toolbar } from "./elements/navigation/toolbar";
 import { OptionsContextMenu, OptionsDropdown } from "./elements/options";
 import { QuickOpenCommand } from "./elements/command";
 import { Render } from "../blocks/render";
+import { TableOfContents } from "../blocks/toc";
 
 const Layout = () => {
 
     const sidebarRef = useRef<PanelImperativeHandle | null>(null);
 
-    const [ collapsed, setCollapsed ] = useState(false);
-    const [ commandOpen, setCommandOpen ] = useState(false);
+    const [collapsed, setCollapsed] = useState(false);
+    const [commandOpen, setCommandOpen] = useState(false);
+    const { content } = useContent();
+
+    const headings = useMemo(() => extractHeadings(stripFrontmatter(content), extractFrontmatterName(content)), [content]);
 
     const [search, setSearch] = useState("");
     const tree = useMemo(() => buildFilteredTree(contentDocs), []);
-    const filteredTree = useMemo(
-        () => filterTreeByQuery(tree, search),
-        [tree, search],
-    );
+    const filteredTree = useMemo(() => filterTreeByQuery(tree, search), [tree, search]);
     const allFolderPaths = useMemo(() => collectFolderPaths(tree), [tree]);
-    const [openFolders, setOpenFolders] = useState<Set<string>>(
-        () => new Set(allFolderPaths),
-    );
-    const effectiveOpenFolders = useMemo(() => {
-        if (!search.trim()) return openFolders;
-        return new Set(collectFolderPaths(filteredTree));
-    }, [search, filteredTree, openFolders]);
+    const [openFolders, setOpenFolders] = useState<Set<string>>(() => new Set(allFolderPaths));
+    const effectiveOpenFolders = useMemo(() => (!search.trim() ? openFolders : new Set(collectFolderPaths(filteredTree))), [search, filteredTree, openFolders]);
 
     const handleToggleAllFolders = () => {
-        if (openFolders.size > 0) {
-            setOpenFolders(new Set());
-        } else {
-            setOpenFolders(new Set(allFolderPaths));
-        }
+        setOpenFolders(openFolders.size > 0 ? new Set() : new Set(allFolderPaths));
     };
 
     const handleToggleFolder = (path: string, open: boolean) => {
         setOpenFolders((prev) => {
             const next = new Set(prev);
-            if (open) {
-                next.add(path);
-            } else {
-                next.delete(path);
-            }
+            if (open) next.add(path);
+            else next.delete(path);
             return next;
         });
     };
@@ -58,11 +49,8 @@ const Layout = () => {
         const panel = sidebarRef.current;
         if (!panel) return;
         
-        if (panel.isCollapsed()) {
-            panel.expand();
-        } else {
-            panel.collapse();
-        }
+        if (panel.isCollapsed()) panel.expand();
+        else panel.collapse();
 
     };
 
@@ -110,12 +98,13 @@ const Layout = () => {
                     <OptionsContextMenu collapsed={collapsed} onToggleSidebar={handleToggleSidebar} onOpenCommand={() => setCommandOpen(true)} className="block h-full w-full overflow-y-auto p-12">
                         <Render />
                     </OptionsContextMenu>
+                    <TableOfContents headings={headings} />
                 </ResizablePanel>
 
             </ResizablePanelGroup>
 
         </div>
-    )
-}
+    );
+};
 
-export default Layout
+export default Layout;
