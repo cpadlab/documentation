@@ -142,3 +142,8 @@
     --typeset-leading: 1.75;
     --typeset-flow: 1.25em;
 }
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
