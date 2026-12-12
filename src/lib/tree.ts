@@ -52,6 +52,11 @@ export function extractFrontmatterWarning(content: string | undefined): boolean 
     return extractFrontmatterProperty(content, "warning").toLowerCase() === "true";
 }
 
+export function stripFrontmatter(content: string | undefined): string {
+    if (!content) return "";
+    return content.replace(/^---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n)?/, "").trim();
+}
+
 export function buildFilteredTree(docs: ContentEntry[]): TreeNode[] {
 
     const root: FolderNode = {

@@ -8,6 +8,7 @@ import { ChevronsDownUpIcon, ChevronsUpDownIcon, PanelLeftCloseIcon, PanelLeftOp
 import { buildFilteredTree, collectFolderPaths, filterTreeByQuery } from "@/lib/tree";
 import { Navigation } from "./elements/navigation/component";
 import { Toolbar } from "./elements/navigation/toolbar";
+import { Render } from "../blocks/render";
 
 const Layout = () => {
 
@@ -107,7 +108,8 @@ const Layout = () => {
                 <ResizableHandle withHandle />
 
                 <ResizablePanel defaultSize="78%" minSize="30%">
-                    <div className="p-12">
+                    <div className="h-full overflow-y-auto p-12">
+                        <Render />
                     </div>
                 </ResizablePanel>
 
